@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset='UTF-8'>
+    <meta name='viewport' content='width=device-width, initial-scale=1'>
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>الطاقة الشمسية</title>
+    <style>
+        body {text-align:center; font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background:#f0f8ff; color:#333; padding:20px; direction:rtl; margin:0;}
+        .login-container {max-width: 400px; margin: 100px auto; background: white; padding: 30px; border-radius: 15px; box-shadow: 0px 4px 15px rgba(0,0,0,0.2);}
+        .main-container {max-width: 700px; margin: auto; background: white; padding: 25px; border-radius: 15px; box-shadow: 0px 4px 15px rgba(0,0,0,0.2); display: none;}
+        h1 {color:#007bff; margin-bottom: 20px; font-size: 24px;}
+        .btn-row {display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; margin: 24px 0 28px 0;}
+        .btn {padding: 14px 32px; border: none; cursor: pointer; color: #fff; border-radius: 8px; font-size: 18px; text-decoration: none; box-shadow: 0 2px 8px rgba(0,0,0,0.08); transition: background 0.2s, box-shadow 0.2s, transform 0.1s; font-weight: 500; outline: none;}
+        .btn:active {transform: scale(0.97); box-shadow: 0 1px 4px rgba(0,0,0,0.10);} 
+        .btn.east {background: linear-gradient(90deg, #28a745 80%, #34d058 100%);} .btn.east:hover {background: #218838;}
+        .btn.west {background: linear-gradient(90deg, #dc3545 80%, #ff5f6d 100%);} .btn.west:hover {background: #c82333;}
+        .btn.stop {background: linear-gradient(90deg, #ffc107 80%, #ffe082 100%); color: #222;} .btn.stop:hover {background: #e0a800;}
+        .btn.save {background: linear-gradient(90deg, #007bff 80%, #00c6ff 100%);} .btn.save:hover {background: #0056b3;}
+        .btn.login {background: linear-gradient(90deg, #6f42c1 80%, #8e63d2 100%); width: 100%; margin-top: 15px;}
+        @media (max-width: 600px) {.btn-row {flex-direction: column; gap: 12px;} .btn {width: 100%; font-size: 16px; padding: 12px 0;}}
+        .settings-box {padding: 20px; background: #f8f9fa; border-radius: 10px; margin-top: 20px; text-align: left; box-shadow: 0px 2px 10px rgba(0,0,0,0.1);}
+        form {margin-top: 20px;} label {font-weight: bold; margin-right: 10px; display: block; margin-bottom: 5px;}
+        .inline {display: flex; align-items: center; margin-bottom: 15px;}
+        input[type='checkbox'] {margin-left: 10px;}
+        input[type='number'], input[type='password'], input[type='text'] {width: 100%; padding: 10px; margin: 5px 0; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box;}
+        input[type='number'] {text-align: left;}
+        input[type='submit'] {width: auto; padding: 10px 20px; cursor: pointer; background: #007bff; color: white; border: none; border-radius: 5px; font-size: 16px; transition: background 0.3s ease;}
+        input[type='submit']:hover {background: #0056b3;}
+        .time-display {font-size: 20px; font-weight: bold; color: #007bff; margin: 15px 0; padding: 10px; background: #f0f8ff; border-radius: 8px;}
+        .sync-info {font-size: 12px; color: #666; margin-top: 5px;}
+        .device-time {background: #e8f5e8; padding: 8px; border-radius: 5px; margin-top: 5px;}
+        
+        /* تصميم صندوق الرسائل الجديد */
+        .message-container {
+            margin: 20px 0;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .message-box {
+            padding: 15px 25px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: bold;
+            max-width: 90%;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            opacity: 0;
+            transform: translateY(-10px);
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+        
+        .message-box.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .message-box.success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .message-box.error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .message-box.info {
+            background-color: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        
+        .form-status {
+            font-size: 12px;
+            color: #666;
+            margin-top: 10px;
+            text-align: center;
+        }
+        
+        .unsaved-changes {
+            color: #dc3545;
+            font-weight: bold;
+        }
+        
+        .saved-changes {
+            color: #28a745;
+            font-weight: bold;
+        }
+        
+        .settings-source {
+            font-size: 11px;
+            color: #888;
+            margin-top: 5px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Screen -->
+    <div id="loginScreen" class="login-container">
+        <h1>🔐  الطاقة الشمسية </h1>
+        <p>يجب إدخال كلمة المرور للدخول</p>
+        
+        <div id="loginMessages"></div>
+        
+        <form onsubmit="handleLogin(event)">
+            <label>كلمة المرور: 
+                <input type='password' id='loginPassword' required placeholder="أدخل كلمة المرور">
+            </label>
+            <input type='submit' value='الدخول إلى النظام' class='btn login'>
+        </form>
+        
+        <div style="margin-top: 20px; font-size: 12px; color: #666;">
+              نظام مراقبة وتحكم الألواح الشمسية
+        </div>
+    </div>
+
+    <!-- Main Control Panel (Hidden until login) -->
+    <div id="mainApp" class="main-container">
+        <h1> وحدة التحكم في الألواح الشمسية</h1>
+        
+       
+        
+        <div class="time-display">
+            <strong>الوقت الحالي:</strong> <span id="browserTime">--:--:--</span> 
+            <div class="device-time">
+                <strong>وقت الجهاز:</strong> <span id="deviceTime">--:--:--</span>
+            </div>
+        </div>
+
+     
+        
+        <div class='btn-row'>
+            <a href='#' class='btn east' onclick="sendCommand('east')">تحرك شرقًا</a>
+            <a href='#' class='btn west' onclick="sendCommand('west')">تحرك غربًا</a>
+            <a href='#' class='btn stop' onclick="sendCommand('stop')">إيقاف</a>
+        </div>
+
+            <!-- مساحة مخصصة لعرض الرسائل -->
+        <div class="message-container">
+            <div id="messageBox" class="message-box"></div>
+        </div>
+
+        <div class='settings-box'>
+            <h2>الإعدادات</h2>
+            <div id="formStatus" class="form-status"></div>
+            <div id="settingsSource" class="settings-source"></div>
+            <form onsubmit="saveSettings(event)">
+                <label>كلمة المرور: <input type='password' id='password' required></label>
+                <div class='inline'>
+                    <label>الوضع الألي:</label>
+                    <input type='checkbox' id='autoMode'>
+                </div>
+                <label>ساعة بدء الصباح: <input type='number' id='morningStart' min='0' max='23' required></label>
+                <label>ساعة العودة الليلية: <input type='number' id='nightReturn' min='0' max='23' required></label>
+                <label>فاصل الخطوة (دقيقة): <input type='number' id='stepInterval' min='1' max='60' required></label>
+                <label>زمن خطوة المحرك (ثانية): <input type='number' id='motorStepTime' min='20' max='3000' required></label>
+                <input type='submit' value='حفظ الإعدادات' class='btn save'>
+            </form>
+        </div>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    
+    <script>
+        // Add version to prevent caching
+        const VERSION = "4.0.0";
+        const SITE_PASSWORD = "solar2025";
+        console.log(" Loading Solar Tracker :", VERSION);
+        
+        // Firebase configuration
+        const firebaseConfig = {
+             apiKey: "AIzaSyCJ4F9Lqjz8rXdzyJqxPcEJsY8nMHmo1cU",
+             authDomain: "solar-tracker-51469.firebaseapp.com",
+             databaseURL: "https://solar-tracker-51469-default-rtdb.asia-southeast1.firebasedatabase.app",
+             projectId: "solar-tracker-51469",
+             storageBucket: "solar-tracker-51469.firebasestorage.app",
+             messagingSenderId: "412051931817",
+            appId: "1:412051931817:web:fb2751de4b84324a405fb8"
+        };
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+        const deviceId = "solar_tracker_1";
+        const adminPassword = "kb70503";
+
+        let isAuthenticated = false;
+        let isFormDirty = false;
+        let timeSyncInterval;
+        let messageTimeout;
+        let currentSettings = {};
+        let webSavedSettings = {};
+        let settingsLoadedFrom = 'none';
+
+        // Login Handler
+        function handleLogin(event) {
+            event.preventDefault();
+            const password = document.getElementById('loginPassword').value;
+            
+            if (password === SITE_PASSWORD) {
+                // Successful login
+                document.getElementById('loginScreen').style.display = 'none';
+                document.getElementById('mainApp').style.display = 'block';
+                localStorage.setItem('solar_authenticated', 'true');
+                showMessage('تم الدخول بنجاح', 'success');
+                loadSettings();
+            } else {
+                showMessage('كلمة المرور غير صحيحة', 'error');
+                document.getElementById('loginPassword').value = '';
+            }
+        }
+
+        // Logout function
+        function logout() {
+            localStorage.removeItem('solar_authenticated');
+            document.getElementById('loginScreen').style.display = 'block';
+            document.getElementById('mainApp').style.display = 'none';
+            document.getElementById('loginPassword').value = '';
+        }
+
+        // Get Yemen time (UTC+3) - FIXED VERSION
+        function getYemenTime() {
+            const now = new Date();
+            // Yemen is UTC+3 - Add 3 hours to UTC time
+            const utc = now.getTime() + (now.getTimezoneOffset() * 60000);
+            const yemenTime = new Date(utc + (3 * 3600000)); // 3 hours in milliseconds
+            return yemenTime;
+        }
+
+        // Format time to HH:MM:SS
+        function formatTime(date) {
+            const hours = String(date.getHours()).padStart(2, '0');
+            const minutes = String(date.getMinutes()).padStart(2, '0');
+            const seconds = String(date.getSeconds()).padStart(2, '0');
+            return `${hours}:${minutes}:${seconds}`;
+        }
+
+        // Sync time automatically to ESP32
+        function syncTimeToESP32() {
+            const yemenTime = getYemenTime();
+            const timeData = {
+                hour: yemenTime.getHours(),
+                minute: yemenTime.getMinutes(),
+                second: yemenTime.getSeconds(),
+                day: yemenTime.getDate(),
+                month: yemenTime.getMonth() + 1,
+                year: yemenTime.getFullYear()
+            };
+
+            // Send to ESP32
+            database.ref('devices/' + deviceId + '/commands').update({
+                setTime: timeData,
+                timestamp: Date.now()
+            });
+
+            console.log('تم مزامنة الوقت مع توقيت اليمن:', formatTime(yemenTime));
+            showMessage('تم مزامنة الوقت مع الجهاز', 'success');
+        }
+
+        // Update displayed times
+        function updateDisplayTimes() {
+            const yemenTime = getYemenTime();
+            document.getElementById('browserTime').textContent = formatTime(yemenTime);
+        }
+
+        // Update form status display
+        function updateFormStatus() {
+            const formStatus = document.getElementById('formStatus');
+            if (isFormDirty) {
+                formStatus.innerHTML = '<span class="unsaved-changes">⚠️ هناك تغييرات غير محفوظة</span>';
+            } else {
+                formStatus.innerHTML = '<span class="saved-changes">✓ جميع التغييرات محفوظة</span>';
+            }
+            
+            // Update settings source
+            const settingsSource = document.getElementById('settingsSource');
+            if (settingsLoadedFrom === 'web') {
+                settingsSource.innerHTML = '📱 الإعدادات محفوظة محلياً من الويب';
+            } else if (settingsLoadedFrom === 'firebase') {
+                settingsSource.innerHTML = '🌐 الإعدادات محملة من قاعدة البيانات';
+            } else {
+                settingsSource.innerHTML = '';
+            }
+        }
+
+        // Get current form values
+        function getFormValues() {
+            return {
+                autoMode: document.getElementById('autoMode').checked,
+                morningStart: parseInt(document.getElementById('morningStart').value),
+                nightReturn: parseInt(document.getElementById('nightReturn').value),
+                stepInterval: parseInt(document.getElementById('stepInterval').value),
+                motorStepTime: parseInt(document.getElementById('motorStepTime').value)
+            };
+        }
+
+        // Set form values
+        function setFormValues(settings) {
+            document.getElementById('autoMode').checked = settings.autoMode;
+            document.getElementById('morningStart').value = settings.morningStart;
+            document.getElementById('nightReturn').value = settings.nightReturn;
+            document.getElementById('stepInterval').value = settings.stepInterval;
+            document.getElementById('motorStepTime').value = settings.motorStepTime;
+        }
+
+        // Check if form values have changed
+        function checkFormChanges() {
+            const currentFormValues = getFormValues();
+            const hasChanged = 
+                currentFormValues.autoMode !== currentSettings.autoMode ||
+                currentFormValues.morningStart !== currentSettings.morningStart ||
+                currentFormValues.nightReturn !== currentSettings.nightReturn ||
+                currentFormValues.stepInterval !== currentSettings.stepInterval ||
+                currentFormValues.motorStepTime !== currentSettings.motorStepTime;
+
+            if (hasChanged !== isFormDirty) {
+                isFormDirty = hasChanged;
+                updateFormStatus();
+            }
+        }
+
+        // Load settings with priority for web-saved settings
+        function loadSettings() {
+            // First, try to load from localStorage (web saved settings)
+            const savedWebSettings = localStorage.getItem('solar_web_settings');
+            if (savedWebSettings) {
+                try {
+                    webSavedSettings = JSON.parse(savedWebSettings);
+                    console.log('تم تحميل الإعدادات المحفوظة من الويب:', webSavedSettings);
+                    settingsLoadedFrom = 'web';
+                } catch (e) {
+                    console.error('خطأ في تحميل الإعدادات المحفوظة:', e);
+                }
+            }
+
+            // Then listen to Firebase for device status
+            database.ref('devices/' + deviceId + '/status').on('value', (snapshot) => {
+                const status = snapshot.val();
+                if (status) {
+                    // Update device time display
+                    if (status.currentTime) {
+                        document.getElementById('deviceTime').textContent = status.currentTime;
+                    }
+                    
+                    // Get settings from Firebase
+                    const firebaseSettings = {
+                        autoMode: status.autoMode || false,
+                        morningStart: status.morningStartHour || 7,
+                        nightReturn: status.nightReturnHour || 18,
+                        stepInterval: status.stepInterval || 30,
+                        motorStepTime: status.motorStepTime || 30
+                    };
+                    
+                    console.log('الإعدادات من Firebase:', firebaseSettings);
+                    console.log('الإعدادات المحفوظة من الويب:', webSavedSettings);
+                    
+                    // Priority: Web saved settings > Firebase settings
+                    let finalSettings = {...firebaseSettings};
+                    
+                    if (Object.keys(webSavedSettings).length > 0) {
+                        finalSettings = {...firebaseSettings, ...webSavedSettings};
+                        settingsLoadedFrom = 'web';
+                        console.log('استخدام الإعدادات المحفوظة من الويب مع الأولوية');
+                    } else {
+                        settingsLoadedFrom = 'firebase';
+                        console.log('استخدام الإعدادات من Firebase');
+                    }
+                    
+                    // Only update if settings are different and form is not dirty
+                    if (JSON.stringify(finalSettings) !== JSON.stringify(currentSettings) && !isFormDirty) {
+                        console.log('تحديث النموذج بالإعدادات النهائية:', finalSettings);
+                        setFormValues(finalSettings);
+                        currentSettings = {...finalSettings};
+                        updateFormStatus();
+                    }
+                }
+            });
+        }
+
+        // Mark form as dirty when user changes values
+        function setupFormListeners() {
+            const formInputs = [
+                document.getElementById('autoMode'),
+                document.getElementById('morningStart'),
+                document.getElementById('nightReturn'),
+                document.getElementById('stepInterval'),
+                document.getElementById('motorStepTime')
+            ];
+
+            formInputs.forEach(input => {
+                if (input) {
+                    input.addEventListener('input', checkFormChanges);
+                    input.addEventListener('change', checkFormChanges);
+                }
+            });
+        }
+
+        // Send movement command
+        function sendCommand(direction) {
+            database.ref('devices/' + deviceId + '/commands').update({
+                move: direction,
+                timestamp: Date.now()
+            });
+            
+            showMessage('تم إرسال الأمر: ' + direction, 'success');
+        }
+
+        // Save settings - FIXED VERSION
+        // Save settings - FIXED VERSION
+    function saveSettings(event) {
+       event.preventDefault();
+
+       const password = document.getElementById('password').value;
+       if (password !== adminPassword) {
+        showMessage('كلمة المرور غير صحيحة', 'error');
+        return;
+    }
+
+        const newSettings = {
+          autoMode: document.getElementById('autoMode').checked,
+          morningStartHour: parseInt(document.getElementById('morningStart').value),
+          nightReturnHour: parseInt(document.getElementById('nightReturn').value),
+          stepInterval: parseInt(document.getElementById('stepInterval').value),
+          motorStepTime: parseInt(document.getElementById('motorStepTime').value)
+    };
+
+         console.log('حفظ الإعدادات الجديدة:', newSettings);
+
+    // Update current settings
+    currentSettings = {
+        autoMode: newSettings.autoMode,
+        morningStart: newSettings.morningStartHour,
+        nightReturn: newSettings.nightReturnHour,
+        stepInterval: newSettings.stepInterval,
+        motorStepTime: newSettings.motorStepTime
+    };
+
+    // Save to web storage
+       webSavedSettings = {...currentSettings};
+       localStorage.setItem('solar_web_settings', JSON.stringify(webSavedSettings));
+       console.log('تم حفظ الإعدادات في localStorage:', webSavedSettings);
+
+    // Save to Firebase - Use correct data types
+       database.ref('devices/' + deviceId + '/status').update(newSettings)
+        .then(() => {
+            showMessage('تم حفظ الإعدادات بنجاح وإرسالها للجهاز', 'success');
+            isFormDirty = false;
+            settingsLoadedFrom = 'web';
+            updateFormStatus();
+            document.getElementById('password').value = '';
+            
+            console.log('تم حفظ الإعدادات في Firebase:', newSettings);
+            
+            // Force reload settings to verify
+            setTimeout(() => {
+                database.ref('devices/' + deviceId + '/status').once('value')
+                    .then((snapshot) => {
+                        console.log('Verified settings in Firebase:', snapshot.val());
+                    });
+            }, 1000);
+        })
+        .catch((error) => {
+            showMessage('خطأ في حفظ الإعدادات: ' + error.message, 'error');
+        });
+}
+      
+
+        // Show message in the new message box
+        function showMessage(message, type) {
+            const messageBox = document.getElementById('messageBox');
+            
+            // Clear any existing timeout
+            if (messageTimeout) {
+                clearTimeout(messageTimeout);
+            }
+            
+            // Set message content and style
+            messageBox.textContent = message;
+            messageBox.className = 'message-box ' + type;
+            
+            // Show with animation
+            setTimeout(() => {
+                messageBox.classList.add('show');
+            }, 10);
+            
+            // Auto-hide after 3 seconds
+            messageTimeout = setTimeout(() => {
+                hideMessage();
+            }, 3000);
+        }
+
+        // Hide message box
+        function hideMessage() {
+            const messageBox = document.getElementById('messageBox');
+            messageBox.classList.remove('show');
+        }
+
+        // Check if already logged in
+        function checkAuthentication() {
+            if (localStorage.getItem('solar_authenticated') === 'true') {
+                document.getElementById('loginScreen').style.display = 'none';
+                document.getElementById('mainApp').style.display = 'block';
+                loadSettings();
+            }
+        }
+
+        // Start when page loads
+        window.addEventListener('load', function() {
+            checkAuthentication();
+            
+            // Setup form listeners
+            setupFormListeners();
+            
+            // Update browser time every second
+            setInterval(updateDisplayTimes, 1000);
+            updateDisplayTimes();
+            
+            // Sync time to ESP32 every hour
+            syncTimeToESP32();
+            timeSyncInterval = setInterval(syncTimeToESP32, 3600000);
+        });
+    </script>
+</body>
+</html>
